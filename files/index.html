@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nhận dạng đường thẳng và hình tròn</title>
+<style>
+  :root {
+    --nen: #f3f5f7; --the: #ffffff; --chu: #16202a; --chu-phu: #55616d;
+    --vien: #d5dbe1; --nhan: #1b4fd1; --nhan-dam: #123a9e;
+    --net-ve: #1ee05a; --loi: #b42318;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px 16px 48px; background: var(--nen); color: var(--chu);
+    font: 16px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 1120px; margin: 0 auto; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  .mo-ta { margin: 0 0 24px; color: var(--chu-phu); }
+  .luoi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  @media (max-width: 860px) { .luoi { grid-template-columns: minmax(0, 1fr); } }
+  section { background: var(--the); border: 1px solid var(--vien); border-radius: 10px; padding: 18px; }
+  h2 { font-size: 1.1rem; margin: 0 0 12px; }
+  .hang { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  button {
+    font: inherit; padding: 8px 14px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--nhan); background: var(--nhan); color: #fff;
+  }
+  button:hover { background: var(--nhan-dam); }
+  button.phu { background: var(--the); color: var(--nhan); }
+  button.phu:hover { background: #eef3ff; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  :focus-visible { outline: 3px solid #f5a623; outline-offset: 2px; }
+  input[type=file] { max-width: 100%; }
+
+  .khung-cam { position: relative; background: #000; border-radius: 8px; overflow: hidden; aspect-ratio: 4 / 3; }
+  .khung-cam video, .khung-cam canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .khung-cam video { object-fit: fill; }
+  /* LẬT CAMERA: lật gương video, canvas vẽ không lật nên nét vẽ nằm đúng chỗ con trỏ */
+  .khung-cam.guong video { transform: scaleX(-1); }
+  .khung-cam canvas { touch-action: none; cursor: crosshair; }
+  .goi-y { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 10px; color: #fff;
+           background: rgba(0,0,0,.55); font-size: .9rem; pointer-events: none; }
+
+  .ket-qua { margin-top: 12px; font-size: 1.15rem; min-height: 1.7em; }
+  .ket-qua strong { color: var(--nhan); }
+  .loi { color: var(--loi); }
+  .anh-kq { display: block; max-width: 100%; margin-top: 12px; border: 1px solid var(--vien); border-radius: 8px; background: #000; }
+  .nho { color: var(--chu-phu); font-size: .9rem; margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Nhận dạng đường thẳng và hình tròn</h1>
+  <p class="mo-ta">Tải một ảnh lên để đếm đường thẳng, hình tròn, hoặc vẽ trực tiếp trước camera.</p>
+
+  <div class="luoi">
+    <!-- ====================== TẢI ẢNH ====================== -->
+    <section aria-labelledby="tieu-de-anh">
+      <h2 id="tieu-de-anh">Nhận dạng từ ảnh</h2>
+      <div class="hang">
+        <input type="file" id="chonAnh" accept="image/*">
+        <button id="nutNhanDang" type="button">Nhận dạng</button>
+      </div>
+      <div class="ket-qua" id="ketQuaAnh" role="status" aria-live="polite"></div>
+      <img id="anhKetQua" class="anh-kq" alt="Ảnh kết quả nhận dạng" hidden>
+    </section>
+
+    <!-- ====================== CAMERA ====================== -->
+    <section aria-labelledby="tieu-de-cam">
+      <h2 id="tieu-de-cam">Vẽ trước camera</h2>
+      <div class="hang">
+        <button id="nutBatCam" type="button">Bật camera</button>
+        <button id="nutLat" type="button" class="phu" aria-pressed="true">Lật camera: bật</button>
+      </div>
+      <div class="khung-cam guong" id="khungCam">
+        <video id="video" autoplay playsinline muted></video>
+        <canvas id="canvasVe" aria-label="Vùng vẽ"></canvas>
+        <div class="goi-y" id="goiY">Bấm “Bật camera”, rồi nhấn giữ và kéo chuột (hoặc ngón tay) để vẽ.</div>
+      </div>
+      <div class="ket-qua" id="ketQuaVe" role="status" aria-live="polite"></div>
+      <img id="anhDaLuu" class="anh-kq" alt="Ảnh vừa vẽ đã lưu" hidden>
+      <p class="nho" id="chuThichLuu" hidden>Ảnh vừa lưu</p>
+      <p class="nho">Nét xanh chỉ hiện trong lúc đang vẽ, thả chuột ra là nét biến mất và hiện kết quả.</p>
+    </section>
+  </div>
+</main>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+
+/* ============================ TẢI ẢNH ============================ */
+$("nutNhanDang").addEventListener("click", async () => {
+  const kq = $("ketQuaAnh"), anh = $("anhKetQua");
+  const file = $("chonAnh").files[0];
+  kq.classList.remove("loi");
+  if (!file) { kq.textContent = "Chưa chọn ảnh!"; kq.classList.add("loi"); return; }
+
+  const form = new FormData();
+  form.append("image", file);
+  $("nutNhanDang").disabled = true;
+  kq.textContent = "Đang nhận dạng...";
+  try {
+    const res = await fetch("/recognize", { method: "POST", body: form });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Có lỗi xảy ra");
+    kq.replaceChildren(
+      "Đường thẳng: ", Object.assign(document.createElement("strong"), { textContent: data.duong_thang }),
+      "   Hình tròn: ",  Object.assign(document.createElement("strong"), { textContent: data.hinh_tron })
+    );
+    anh.src = data.result_image;
+    anh.hidden = false;
+  } catch (e) {
+    kq.textContent = e.message; kq.classList.add("loi"); anh.hidden = true;
+  } finally {
+    $("nutNhanDang").disabled = false;
+  }
+});
+
+/* ============================ CAMERA ============================ */
+const video = $("video"), canvas = $("canvasVe"), ctx = canvas.getContext("2d");
+const khung = $("khungCam"), goiY = $("goiY"), ketQuaVe = $("ketQuaVe");
+let diem = [];          // các điểm của nét đang vẽ (toạ độ canvas)
+let dangVe = false;
+const KEM_NET_VE_KHI_LUU = true;   // true: ảnh lưu có nét xanh; false: chỉ lưu khung hình camera
+
+/* --- bật camera --- */
+$("nutBatCam").addEventListener("click", async () => {
+  ketQuaVe.classList.remove("loi");
+  try {
+    video.srcObject = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false
+    });
+    await video.play();
+    goiY.textContent = "Nhấn giữ và kéo để vẽ. Thả ra để nhận dạng.";
+    $("nutBatCam").textContent = "Camera đang bật";
+    $("nutBatCam").disabled = true;
+  } catch (e) {
+    ketQuaVe.textContent = "Không mở được camera: " + e.message + " (cần cho phép camera và mở trang bằng localhost hoặc HTTPS).";
+    ketQuaVe.classList.add("loi");
+  }
+});
+video.addEventListener("loadedmetadata", () => {
+  canvas.width = video.videoWidth || 640;      // canvas cùng độ phân giải với video
+  canvas.height = video.videoHeight || 480;
+  khung.style.aspectRatio = canvas.width + " / " + canvas.height;
+});
+canvas.width = 640; canvas.height = 480;
+
+/* --- LẬT CAMERA (mặc định bật, như soi gương) --- */
+$("nutLat").addEventListener("click", () => {
+  const bat = khung.classList.toggle("guong");
+  $("nutLat").textContent = "Lật camera: " + (bat ? "bật" : "tắt");
+  $("nutLat").setAttribute("aria-pressed", bat);
+});
+
+/* --- vẽ --- */
+function toaDo(e) {
+  const r = canvas.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * canvas.width / r.width,
+           y: (e.clientY - r.top) * canvas.height / r.height };
+}
+function veNet() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (diem.length < 2) return;
+  ctx.strokeStyle = "#1ee05a"; ctx.lineWidth = Math.max(4, canvas.width / 160);
+  ctx.lineCap = ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(diem[0].x, diem[0].y);
+  for (const p of diem.slice(1)) ctx.lineTo(p.x, p.y);
+  ctx.stroke();
+}
+canvas.addEventListener("pointerdown", (e) => {
+  if (!video.srcObject) { ketQuaVe.textContent = "Hãy bật camera trước."; return; }
+  dangVe = true; diem = [toaDo(e)];
+  canvas.setPointerCapture(e.pointerId);
+  ketQuaVe.textContent = "";
+});
+canvas.addEventListener("pointermove", (e) => {
+  if (!dangVe) return;
+  diem.push(toaDo(e));
+  veNet();
+});
+canvas.addEventListener("pointerup", ketThucNet);
+canvas.addEventListener("pointercancel", ketThucNet);
+
+/* --- kết thúc nét vẽ: chụp ảnh -> XOÁ nét xanh -> gửi nhận dạng --- */
+async function ketThucNet() {
+  if (!dangVe) return;
+  dangVe = false;
+  const cacDiem = diem;
+  diem = [];
+
+  const anh = chupKhung();              // chụp video + nét xanh TRƯỚC khi xoá
+  ctx.clearRect(0, 0, canvas.width, canvas.height);   // nét xanh biến mất ngay khi vẽ xong
+
+  if (cacDiem.length < 5) return;       // chỉ chạm nhẹ, không phải nét vẽ
+  ketQuaVe.textContent = "Đang nhận dạng...";
+  try {
+    const res = await fetch("/recognize-drawing", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ points: cacDiem.map(p => [Math.round(p.x), Math.round(p.y)]) })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Có lỗi xảy ra");
+    ketQuaVe.replaceChildren("Kết quả: ", Object.assign(document.createElement("strong"), { textContent: data.result }));
+    ketQuaVe.classList.remove("loi");
+  } catch (e) {
+    ketQuaVe.textContent = e.message; ketQuaVe.classList.add("loi");
+  }
+  luuAnh(anh);
+}
+
+/* ảnh chụp = khung video (đúng chiều đang hiển thị) + nét xanh */
+function chupKhung() {
+  const c = document.createElement("canvas");
+  c.width = canvas.width; c.height = canvas.height;
+  const g = c.getContext("2d");
+  if (video.readyState >= 2) {
+    g.save();
+    if (khung.classList.contains("guong")) { g.translate(c.width, 0); g.scale(-1, 1); }
+    g.drawImage(video, 0, 0, c.width, c.height);
+    g.restore();
+  }
+  if (KEM_NET_VE_KHI_LUU) g.drawImage(canvas, 0, 0);
+  return c.toDataURL("image/png");
+}
+async function luuAnh(dataUrl) {
+  try {
+    const res = await fetch("/save-camera", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image: dataUrl })
+    });
+    const data = await res.json();
+    if (res.ok) { $("anhDaLuu").src = data.image; $("anhDaLuu").hidden = false; $("chuThichLuu").hidden = false; }
+  } catch (e) { /* không lưu được ảnh thì bỏ qua, kết quả nhận dạng vẫn hiển thị */ }
+}
+</script>
+</body>
+</html>

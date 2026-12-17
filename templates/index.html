@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nhận dạng hình học</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+<header class="header">
+    <div class="container">
+        <div class="logo">◉ Shape Recognition</div>
+        <div class="subtitle">Nhận dạng đường thẳng và đường tròn trong ảnh</div>
+    </div>
+</header>
+
+<main class="container py-5">
+    <div class="hero">
+        <h1>Nhận dạng hình học</h1>
+        <p>Nhận dạng đường thẳng và đường tròn bằng xử lý ảnh.</p>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Chức năng nhận dạng ảnh -->
+        <div class="col-lg-6">
+            <div class="card-box">
+                <div class="icon">📷</div>
+                <h2>Chọn ảnh nhận dạng</h2>
+                <p>Chọn ảnh từ máy tính để nhận dạng đường thẳng và đường tròn.</p>
+
+                <!-- Thông số nhận dạng đường thẳng -->
+                <div class="thong-so">
+                    <h3>⚙️ Thông số nhận dạng đường thẳng</h3>
+
+                    <div class="tham-so">
+                        <label for="threshold">
+                            <span>Threshold</span>
+                            <span class="gia-tri" id="giaTriThreshold">35</span>
+                        </label>
+                        <input type="range" id="threshold"
+                               min="1" max="200" value="35">
+                    </div>
+
+                    <div class="tham-so">
+                        <label for="minLineLength">
+                            <span>Min Line Length</span>
+                            <span class="gia-tri" id="giaTriMinLine">70</span>
+                        </label>
+                        <input type="range" id="minLineLength"
+                               min="1" max="500" value="70">
+                    </div>
+
+                    <div class="tham-so">
+                        <label for="maxLineGap">
+                            <span>Max Line Gap</span>
+                            <span class="gia-tri" id="giaTriMaxGap">5</span>
+                        </label>
+                        <input type="range" id="maxLineGap"
+                               min="0" max="100" value="5">
+                    </div>
+                </div>
+
+                <!-- Thông số nhận dạng đường tròn -->
+                <div class="thong-so">
+                    <h3>⚙️ Thông số nhận dạng đường tròn</h3>
+
+                    <div class="tham-so">
+                        <label for="minDist">
+                            <span>Min Dist</span>
+                            <span class="gia-tri" id="giaTriMinDist">40</span>
+                        </label>
+                        <input type="range" id="minDist"
+                               min="10" max="150" value="40">
+                    </div>
+
+                    <div class="tham-so">
+                        <label for="param1">
+                            <span>Param 1</span>
+                            <span class="gia-tri" id="giaTriParam1">100</span>
+                        </label>
+                        <input type="range" id="param1"
+                               min="50" max="200" value="100">
+                    </div>
+
+                    <div class="tham-so">
+                        <label for="param2">
+                            <span>Param 2</span>
+                            <span class="gia-tri" id="giaTriParam2">30</span>
+                        </label>
+                        <input type="range" id="param2"
+                               min="10" max="80" value="30">
+                    </div>
+
+                    <div class="tham-so">
+                        <label for="minRadius">
+                            <span>Min Radius</span>
+                            <span class="gia-tri" id="giaTriMinRadius">10</span>
+                        </label>
+                        <input type="range" id="minRadius"
+                               min="1" max="100" value="10">
+                    </div>
+
+                    <div class="tham-so">
+                        <label for="maxRadius">
+                            <span>Max Radius</span>
+                            <span class="gia-tri" id="giaTriMaxRadius">200</span>
+                        </label>
+                        <input type="range" id="maxRadius"
+                               min="50" max="400" value="200">
+                    </div>
+                </div>
+
+                <!-- Nút đặt lại thông số -->
+                <button type="button" class="btn-reset" id="nutMacDinh">
+                    ↺ Đặt lại mặc định
+                </button>
+
+                <input type="file" id="imageInput" accept="image/*" hidden>
+
+                <button type="button" class="btn-main"
+                        onclick="document.getElementById('imageInput').click()">
+                    📷 Chọn ảnh
+                </button>
+
+                <div class="preview-box">
+                    <div id="emptyImage">
+                        <div class="empty-icon">🖼️</div>
+                        <span>Chưa có ảnh</span>
+                    </div>
+                    <img id="imagePreview" alt="Ảnh xem trước">
+                </div>
+
+                <button type="button" class="btn-dark" id="recognizeBtn" disabled>
+                    🔍 Nhận dạng ảnh
+                </button>
+            </div>
+        </div>
+
+        <!-- Chức năng vẽ bằng camera -->
+        <div class="col-lg-6">
+            <div class="card-box">
+                <div class="icon">🎥</div>
+                <h2>Camera vẽ hình</h2>
+                <p>☝️ 1 ngón: Vẽ &nbsp; ✌️ 2 ngón: Xóa &nbsp; 🤟 3 ngón: Đóng camera</p>
+
+                <button type="button" class="btn-main" id="cameraBtn">
+                    🎥 Mở Camera
+                </button>
+
+                <div class="camera-box">
+                    <video id="cameraVideo"
+                           autoplay
+                           playsinline
+                           style="transform: scaleX(1);">
+                    </video>
+
+                    <canvas id="drawCanvas"></canvas>
+
+                    <div id="cameraMessage">
+                        <div class="empty-icon">📹</div>
+                        <span>Camera chưa bật</span>
+                    </div>
+                </div>
+
+                <div class="camera-status" id="cameraStatus">
+                    Camera chưa hoạt động
+                </div>
+
+                <button type="button" class="btn-dark" id="detectBtn" disabled>
+                    🔍 Nhận dạng hình vẽ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Khu vực kết quả chung -->
+    <div class="result-box">
+        <div class="result-header">
+            <div>
+                <h2>Kết quả nhận dạng</h2>
+                <p>Kết quả xử lý ảnh hoặc hình vẽ từ camera.</p>
+            </div>
+            <span id="status">Chưa xử lý</span>
+        </div>
+
+        <div id="resultContent">
+            <div class="result-placeholder">
+                <div class="empty-icon">⭕</div>
+                <h3>Chưa có kết quả</h3>
+                <p>Hãy chọn ảnh hoặc sử dụng camera.</p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <p>Nhận dạng đường thẳng và đường tròn trong ảnh</p>
+    <span>Python • OpenCV • Flask • MediaPipe</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

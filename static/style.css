@@ -1,0 +1,329 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f7fb;
+    color: #172033;
+}
+.header {
+    background: white;
+    border-bottom: 1px solid #e5eaf1;
+    padding: 20px 0;
+}
+.logo {
+    font-size: 22px;
+    font-weight: bold;
+    color: #1769aa;
+}
+.subtitle {
+    color: #718096;
+    font-size: 14px;
+    margin-top: 5px;
+}
+.hero {
+    text-align: center;
+    margin-bottom: 40px;
+}
+.hero h1 {
+    font-size: 38px;
+    margin-bottom: 12px;
+}
+.hero p {
+    color: #718096;
+}
+.card-box {
+    background: white;
+    border: 1px solid #e5eaf1;
+    border-radius: 16px;
+    padding: 30px;
+    height: 100%;
+}
+.icon {
+    font-size: 35px;
+    margin-bottom: 15px;
+}
+.card-box h2 {
+    font-size: 23px;
+    margin-bottom: 10px;
+}
+.card-box p {
+    color: #718096;
+    line-height: 1.6;
+}
+
+.btn-main,
+.btn-dark,
+.btn-secondary,
+.btn-danger {
+    border: 0;
+    border-radius: 9px;
+    padding: 12px 18px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.btn-main {
+    width: 100%;
+    background: #1769aa;
+    color: white;
+    margin-top: 10px;
+}
+.btn-dark {
+    width: 100%;
+    background: #172033;
+    color: white;
+    margin-top: 15px;
+}
+.btn-secondary {
+    background: #718096;
+    color: white;
+}
+.btn-danger {
+    background: #c53030;
+    color: white;
+}
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+.preview-box,
+.camera-box {
+    height: 280px;
+    margin-top: 20px;
+    border: 2px dashed #d5dce5;
+    border-radius: 12px;
+    background: #f8fafc;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+#imagePreview {
+    max-width: 100%;
+    max-height: 100%;
+    display: none;
+}
+.empty-icon {
+    font-size: 42px;
+    margin-bottom: 10px;
+}
+.camera-box {
+    height: 280px;
+    margin-top: 20px;
+    border: 2px dashed #d5dce5;
+    border-radius: 12px;
+    background: #111827;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+#cameraVideo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+    z-index: 1;
+}
+#drawCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 10;
+    pointer-events: none;
+}
+
+#cameraMessage {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+}
+
+.result-box,
+.process-box {
+    background: white;
+    border: 1px solid #e5eaf1;
+    border-radius: 16px;
+    padding: 30px;
+    margin-top: 30px;
+}
+
+.result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.result-header p {
+    color: #718096;
+}
+
+#status {
+    background: #edf2f7;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+#resultContent {
+    min-height: 300px;
+    border: 2px dashed #d5dce5;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #f8fafc;
+    overflow: hidden;
+}
+
+#resultContent img {
+    max-width: 100%;
+    max-height: 500px;
+}
+
+.result-placeholder {
+    text-align: center;
+    color: #718096;
+}
+
+.result-placeholder h3 {
+    color: #4a5568;
+}
+
+.process-box h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.process {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.process span {
+    background: #edf6ff;
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-weight: bold;
+    color: #1769aa;
+}
+
+.process b {
+    color: #718096;
+}
+
+footer {
+    background: #172033;
+    color: white;
+    text-align: center;
+    padding: 25px;
+}
+
+footer span {
+    color: #aeb8c7;
+    font-size: 13px;
+}
+
+/* ==================== THÔNG SỐ NHẬN DẠNG ==================== */
+
+.thong-so {
+    background: #f8fafc;
+    border: 1px solid #e5eaf1;
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 18px;
+    text-align: left;
+}
+
+.thong-so h3 {
+    font-size: 17px;
+    font-weight: bold;
+    margin-bottom: 15px;
+    color: #172033;
+}
+
+.tham-so {
+    margin-bottom: 14px;
+}
+
+.tham-so label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    margin-bottom: 6px;
+    color: #172033;
+}
+
+.tham-so input[type="range"] {
+    width: 100%;
+    cursor: pointer;
+    accent-color: #1769aa;
+}
+
+.gia-tri {
+    color: #1769aa;
+    font-weight: bold;
+}
+
+.btn-reset {
+    background: white;
+    color: #1769aa;
+    border: 1px solid #1769aa;
+    border-radius: 7px;
+    padding: 7px 12px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.btn-reset:hover {
+    background: #edf6ff;
+}
+
+@media(max-width: 768px) {
+    .hero h1 {
+        font-size: 30px;
+    }
+
+    .result-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+}
+
+/* Thanh truot gon hon */
+.thong-so { padding: 10px 12px; margin-top: 10px; }
+.thong-so h3 { font-size: 14px; margin-bottom: 8px; }
+.tham-so { margin-bottom: 5px; display: grid; grid-template-columns:  minmax(125px, 1fr) minmax(85px, 1fr); gap: 10px; align-items: center; }
+.tham-so:last-child { margin-bottom: 0; }
+.tham-so label { font-size: 12px; margin-bottom: 0; gap: 6px; }
+.tham-so input[type="range"] { appearance: none; -webkit-appearance: none; width: 100%; height: 22px; background: transparent; margin: 0; cursor: pointer; }
+.tham-so input[type="range"]::-webkit-slider-runnable-track { height: 4px; background: #c8dced; border-radius: 6px; }
+.tham-so input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%; background: #1769aa; margin-top: -4.5px; }
+.tham-so input[type="range"]::-moz-range-track { height: 4px; background: #c8dced; border-radius: 6px; }
+.tham-so input[type="range"]::-moz-range-thumb { width: 13px; height: 13px; border: 0; border-radius: 50%; background: #1769aa; }
+.tham-so input[type="range"]:focus-visible { outline: 2px solid #1769aa; outline-offset: 2px; border-radius: 5px; }
+@media (max-width: 380px) { .tham-so { grid-template-columns: 1fr; gap: 1px; } }
