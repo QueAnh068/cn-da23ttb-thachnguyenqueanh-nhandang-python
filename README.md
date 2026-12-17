@@ -132,9 +132,3 @@ Mở trình duyệt và truy cập địa chỉ:
 
 ---
 
-\<p align="center">
-&#x20; \<b>ĐỒ ÁN CHUYÊN NGÀNH\</b>\<br/>
-&#x20; Trường Đại học Trà Vinh
-&#x20; \<br/>\<br/>
-&#x20; ⭐ \<i>Thank you for visiting my project!\</i>
-\</p>
