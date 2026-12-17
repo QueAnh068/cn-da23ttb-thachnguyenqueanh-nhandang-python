@@ -79,7 +79,7 @@ cd cn-da23ttb-thachnguyenqueanh-nhandang-python
 ### Bước 3. Cài đặt thư viện
 
 ```bash
-pip install -r requirements.txt
+pip install opencv-python numpy flask
 ```
 
 ### Bước 4. Chạy chương trình
