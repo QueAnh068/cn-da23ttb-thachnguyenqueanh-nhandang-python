@@ -1,7 +1,5 @@
 # 🔍 NHẬN DẠNG ĐƯỜNG THẲNG VÀ ĐƯỜNG TRÒN TRONG ẢNH
 
-\<p align="center">   \<img src="[https://img.shields.io/badge/Python-3.x-blue?logo=python](https://img.shields.io/badge/Python-3.x-blue?logo=python)" />   \<img src="[https://img.shields.io/badge/OpenCV-Image%20Processing-green?logo=opencv](https://img.shields.io/badge/OpenCV-Image%20Processing-green?logo=opencv)" />   \<img src="[https://img.shields.io/badge/Flask-Web%20Framework-black?logo=flask](https://img.shields.io/badge/Flask-Web%20Framework-black?logo=flask)" />   \<img src="[https://img.shields.io/badge/Status-Completed-success](https://img.shields.io/badge/Status-Completed-success)" /> \</p>
-
 ## 📌 1. Giới thiệu đề tài
 
 **Nhận dạng đường thẳng và đường tròn trong ảnh** là đề tài nghiên cứu và xây dựng ứng dụng xử lý ảnh sử dụng ngôn ngữ lập trình Python và thư viện OpenCV.
